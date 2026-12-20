@@ -1,0 +1,38 @@
+services:
+  backend:
+    container_name: homebillstracker-backend
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        VAULT_LIB_PAT: ${VAULT_LIB_PAT:-}
+    ports:
+      - "7071:7071"
+    environment:
+      - VAULT_ADDR=${VAULT_ADDR:-}
+      - VAULT_ROLE_ID=${VAULT_ROLE_ID:-}
+      - DATABASE_URL=sqlite:////data/home_bills_tracker.db
+      - LOG_DIR=/data/logs
+      - JWT_SIGNING_KEY=${JWT_SIGNING_KEY:-dev-signing-key-change-in-production}
+    secrets:
+      - vault_secret_id
+    volumes:
+      - app_data:/data
+      - ${CA_CERT_PATH:-./certs/ca.crt}:/etc/ssl/certs/vault-ca.crt:ro
+    restart: unless-stopped
+
+  frontend:
+    container_name: homebillstracker-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "7070:7070"
+    restart: unless-stopped
+
+secrets:
+  vault_secret_id:
+    file: ${VAULT_SECRET_FILE:-./vault_secret_id.txt}
+
+volumes:
+  app_data:

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+*.egg
+.venv/
+venv/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+TestResults/
+test_logs/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+data/
+
+# Logs
+logs/
+*.log
+
+# Secrets - never commit
+vault_secret_id.txt
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups
+*.db
+!alembic/versions/*.py

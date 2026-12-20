@@ -1,0 +1,95 @@
+name: CI on Pull Request
+
+on:
+  pull_request:
+    branches:
+      - '**'
+
+permissions:
+  statuses: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Configure private repo access
+      run: git config --global url."https://${{ secrets.VAULT_LIB_PAT }}@github.com/".insteadOf "https://github.com/"
+
+    - name: Install backend dependencies
+      run: pip install -r Deployments/requirements-dev.txt
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install frontend dependencies
+      run: npm ci
+      working-directory: frontend
+
+    - name: Build frontend
+      run: npm run build
+      working-directory: frontend
+
+    - name: Run frontend tests with coverage
+      run: npm run test:coverage
+      working-directory: frontend
+
+    - name: Run backend tests with coverage
+      run: pytest --cov=backend --cov-report=xml:./TestResults/backend-coverage.xml --cov-report=term -v
+
+    - name: Post coverage status
+      if: github.event_name == 'pull_request'
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      shell: bash
+      run: |
+        BACKEND_COV=$(python3 -c "
+        import xml.etree.ElementTree as ET
+        tree = ET.parse('./TestResults/backend-coverage.xml')
+        root = tree.getroot()
+        print(round(float(root.attrib['line-rate']) * 100, 1))
+        ")
+
+        FRONTEND_COV=$(python3 -c "
+        import xml.etree.ElementTree as ET
+        tree = ET.parse('./frontend/coverage/cobertura-coverage.xml')
+        root = tree.getroot()
+        print(round(float(root.attrib['line-rate']) * 100, 1))
+        ")
+
+        echo "### Code Coverage" >> "$GITHUB_STEP_SUMMARY"
+        echo "Backend line coverage: **${BACKEND_COV}%**" >> "$GITHUB_STEP_SUMMARY"
+        echo "Frontend line coverage: **${FRONTEND_COV}%**" >> "$GITHUB_STEP_SUMMARY"
+
+        gh api repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }} \
+          -f state="success" \
+          -f context="code-coverage/backend" \
+          -f description="Backend line coverage: ${BACKEND_COV}%" \
+          -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+        gh api repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }} \
+          -f state="success" \
+          -f context="code-coverage/frontend" \
+          -f description="Frontend line coverage: ${FRONTEND_COV}%" \
+          -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+    - name: Upload coverage reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-reports
+        path: |
+          ./TestResults/
+          ./frontend/coverage/
