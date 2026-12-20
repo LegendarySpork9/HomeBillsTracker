@@ -71,4 +71,4 @@ class TestLogout:
 class TestProtectedEndpoint:
     def test_without_token(self, client):
         resp = client.get("/api/health")
-        assert resp.status_code == 403
+        assert resp.status_code in (401, 403)

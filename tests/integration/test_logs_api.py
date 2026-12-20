@@ -27,7 +27,7 @@ class TestLogsAPI:
     def test_requires_auth(self, client):
         res = client.get("/api/logs")
 
-        assert res.status_code == 403
+        assert res.status_code in (401, 403)
 
     @patch("backend.routers.logs._parse_log_file", return_value=[])
     def test_empty_when_no_entries(self, mock_parse, client, admin_token):

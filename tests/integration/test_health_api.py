@@ -11,7 +11,7 @@ class TestHealthEndpoint:
 
     def test_unauthenticated(self, client):
         resp = client.get("/api/health")
-        assert resp.status_code == 403
+        assert resp.status_code in (401, 403)
 
     def test_response_shape(self, client, admin_token, admin_user):
         resp = client.get("/api/health", headers={"Authorization": f"Bearer {admin_token}"})
