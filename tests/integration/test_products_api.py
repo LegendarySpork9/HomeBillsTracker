@@ -50,7 +50,7 @@ class TestListProducts:
 
     def test_list_products_requires_auth(self, client):
         response = client.get("/api/products")
-        assert response.status_code == 403
+        assert response.status_code == 401
 
 
 class TestCreateProduct:

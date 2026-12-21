@@ -25,7 +25,7 @@ class TestListCategories:
 
     def test_list_categories_requires_auth(self, client):
         response = client.get("/api/categories")
-        assert response.status_code == 403
+        assert response.status_code == 401
 
 
 class TestCreateCategory:

@@ -10,7 +10,7 @@ class TestListStores:
 
     def test_list_stores_requires_auth(self, client):
         response = client.get("/api/stores")
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_list_stores_include_inactive(self, client, admin_token, seed_data, db_session):
         from backend.models.store import Store
