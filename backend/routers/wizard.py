@@ -94,5 +94,10 @@ def wizard_complete(request: WizardCompleteRequest, db: Session = Depends(get_db
 
     db.commit()
 
+    logger.info(
+        "Setup wizard completed: property '%s', admin user '%s', %s stores selected, %s bill types enabled.",
+        request.property_name, request.admin_username,
+        len(request.selected_store_ids), len(request.selected_bill_type_ids),
+    )
     return {"message": "Setup complete"}
 

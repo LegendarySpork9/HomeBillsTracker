@@ -86,6 +86,7 @@ describe("Users", () => {
     expect(screen.getByText("Cancel")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Cancel"));
+    // Note: "Cancel" here is in the Add User form toggle, not an icon button
     expect(screen.getByText("Add User")).toBeInTheDocument();
   });
 
@@ -136,10 +137,10 @@ describe("Users", () => {
     renderUsers();
 
     await waitFor(() => {
-      expect(screen.getAllByText("Deactivate").length).toBe(2);
+      expect(screen.getAllByTitle("Deactivate").length).toBe(2);
     });
 
-    fireEvent.click(screen.getAllByText("Deactivate")[0]);
+    fireEvent.click(screen.getAllByTitle("Deactivate")[0]);
 
     await waitFor(() => {
       expect(api.patch).toHaveBeenCalledWith("/users/1", { is_active: false });
@@ -150,7 +151,7 @@ describe("Users", () => {
     renderUsers();
 
     await waitFor(() => {
-      expect(screen.getByText("Activate")).toBeInTheDocument();
+      expect(screen.getByTitle("Activate")).toBeInTheDocument();
     });
   });
 });

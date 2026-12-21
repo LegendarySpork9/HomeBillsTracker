@@ -23,4 +23,8 @@ class User(Base):
     )
 
     property: Mapped["Property"] = relationship(back_populates="users")
+    favourite_items: Mapped[list["FavouriteItem"]] = relationship(back_populates="user")
+    created_lists: Mapped[list["ShoppingList"]] = relationship(
+        foreign_keys="ShoppingList.created_by", back_populates="creator"
+    )
 

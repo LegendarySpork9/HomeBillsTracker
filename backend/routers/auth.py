@@ -43,6 +43,7 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
     access_token = create_access_token(user.id, user.role)
     refresh_token = create_refresh_token(user.id, db)
 
+    logger.info("User '%s' logged in successfully.", user.username)
     return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
 
@@ -73,6 +74,7 @@ def refresh(request: RefreshRequest, db: Session = Depends(get_db)):
 
     access_token = create_access_token(user.id, user.role)
 
+    logger.info("Token refreshed for user '%s'.", user.username)
     return AccessTokenResponse(access_token=access_token)
 
 
@@ -80,3 +82,4 @@ def refresh(request: RefreshRequest, db: Session = Depends(get_db)):
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: RefreshRequest, db: Session = Depends(get_db)):
     revoke_refresh_token(request.refresh_token, db)
+    logger.info("User logged out (refresh token revoked).")

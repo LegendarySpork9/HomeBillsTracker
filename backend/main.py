@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.logging_config import get_logging_config
-from backend.routers import auth, health, logs, settings, users, wizard
+from backend.routers import auth, categories, favourites, health, logs, products, settings, shopping_lists, stores, users, wizard
 from backend.services.backup_service import run_backup
 
 logging.config.dictConfig(get_logging_config())
@@ -53,6 +53,11 @@ def create_app() -> FastAPI:
     application.include_router(wizard.router)
     application.include_router(health.router)
     application.include_router(logs.router)
+    application.include_router(stores.router)
+    application.include_router(categories.router)
+    application.include_router(products.router)
+    application.include_router(shopping_lists.router)
+    application.include_router(favourites.router)
 
     return application
 

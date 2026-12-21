@@ -42,6 +42,12 @@ class TestMigrations:
             assert "stores" in table_names
             assert "bill_types" in table_names
             assert "refresh_tokens" in table_names
+            assert "categories" in table_names
+            assert "products" in table_names
+            assert "price_history" in table_names
+            assert "shopping_lists" in table_names
+            assert "shopping_list_items" in table_names
+            assert "favourite_items" in table_names
 
     def test_seed_data_present(self, tmp_path):
         db_path = tmp_path / "test.db"
@@ -57,6 +63,9 @@ class TestMigrations:
 
             bill_types = conn.execute(text("SELECT COUNT(*) FROM bill_types")).scalar()
             assert bill_types == 7
+
+            categories = conn.execute(text("SELECT COUNT(*) FROM categories")).scalar()
+            assert categories == 15
 
     def test_downgrade_to_base(self, tmp_path):
         db_path = tmp_path / "test.db"

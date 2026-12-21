@@ -40,6 +40,20 @@ export default function Sidebar({ open, onClose }) {
             Dashboard
           </NavLink>
 
+          <p className="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+            Shopping
+          </p>
+          <NavLink to="/shopping" className={linkClass} onClick={onClose} end>
+            Shopping Lists
+          </NavLink>
+          <NavLink to="/shopping/new" className={linkClass} onClick={onClose}>
+            New List
+          </NavLink>
+
+          <NavLink to="/products" className={linkClass} onClick={onClose}>
+            Products
+          </NavLink>
+
           {user?.role === "admin" && (
             <>
               <p className="px-4 pt-4 pb-1 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
@@ -47,6 +61,12 @@ export default function Sidebar({ open, onClose }) {
               </p>
               <NavLink to="/admin/users" className={linkClass} onClick={onClose}>
                 Users
+              </NavLink>
+              <NavLink to="/admin/stores" className={linkClass} onClick={onClose}>
+                Stores
+              </NavLink>
+              <NavLink to="/admin/categories" className={linkClass} onClick={onClose}>
+                Categories
               </NavLink>
               <NavLink to="/admin/settings" className={linkClass} onClick={onClose}>
                 Settings
