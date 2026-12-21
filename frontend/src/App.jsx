@@ -11,8 +11,15 @@ import Dashboard from "./pages/Dashboard";
 import WizardLayout from "./pages/Wizard/WizardLayout";
 import AdminLayout from "./pages/Admin/AdminLayout";
 import Users from "./pages/Admin/Users";
+import Stores from "./pages/Admin/Stores";
+import Categories from "./pages/Admin/Categories";
 import Settings from "./pages/Admin/Settings";
 import Logs from "./pages/Admin/Logs";
+import ShoppingLists from "./pages/Shopping/ShoppingLists";
+import NewList from "./pages/Shopping/NewList";
+import ListDetail from "./pages/Shopping/ListDetail";
+import ShoppingMode from "./pages/Shopping/ShoppingMode";
+import Products from "./pages/Products/Products";
 import api from "./api/client";
 
 function SetupGuard({ children }) {
@@ -65,6 +72,12 @@ export default function App() {
             >
               <Route path="/" element={<Dashboard />} />
 
+              <Route path="/shopping" element={<ShoppingLists />} />
+              <Route path="/shopping/new" element={<NewList />} />
+              <Route path="/shopping/:id" element={<ListDetail />} />
+              <Route path="/shopping/:id/shop" element={<ShoppingMode />} />
+              <Route path="/products" element={<Products />} />
+
               <Route
                 path="/admin"
                 element={
@@ -75,6 +88,8 @@ export default function App() {
               >
                 <Route index element={<Navigate to="users" replace />} />
                 <Route path="users" element={<Users />} />
+                <Route path="stores" element={<Stores />} />
+                <Route path="categories" element={<Categories />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="logs" element={<Logs />} />
               </Route>

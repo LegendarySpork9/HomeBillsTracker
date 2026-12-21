@@ -49,6 +49,7 @@ def create_user(
     db.commit()
     db.refresh(user)
 
+    logger.info("User '%s' created with role '%s' (ID %s).", user.username, user.role, user.id)
     return user
 
 
@@ -95,8 +96,20 @@ def update_user(
     if request.password is not None:
         user.password_hash = hash_password(request.password)
 
+    changes = []
+
+    if request.role is not None:
+        changes.append(f"role={request.role}")
+
+    if request.is_active is not None:
+        changes.append(f"is_active={request.is_active}")
+        
+    if request.password is not None:
+        changes.append("password changed")
+
     db.commit()
     db.refresh(user)
 
+    logger.info("User '%s' (ID %s) updated: %s.", user.username, user_id, ", ".join(changes))
     return user
 

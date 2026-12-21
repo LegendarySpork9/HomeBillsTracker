@@ -75,25 +75,25 @@ describe("Settings", () => {
     renderSettings();
 
     await waitFor(() => {
-      expect(screen.getAllByText("Edit").length).toBe(2);
+      expect(screen.getAllByTitle("Edit").length).toBe(2);
     });
 
-    fireEvent.click(screen.getAllByText("Edit")[0]);
+    fireEvent.click(screen.getAllByTitle("Edit")[0]);
     expect(screen.getByDisplayValue("GBP")).toBeInTheDocument();
-    expect(screen.getByText("Save")).toBeInTheDocument();
-    expect(screen.getByText("Cancel")).toBeInTheDocument();
+    expect(screen.getByTitle("Save")).toBeInTheDocument();
+    expect(screen.getByTitle("Cancel")).toBeInTheDocument();
   });
 
   it("cancels edit", async () => {
     renderSettings();
 
     await waitFor(() => {
-      expect(screen.getAllByText("Edit").length).toBe(2);
+      expect(screen.getAllByTitle("Edit").length).toBe(2);
     });
 
-    fireEvent.click(screen.getAllByText("Edit")[0]);
-    fireEvent.click(screen.getByText("Cancel"));
-    expect(screen.queryByText("Save")).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByTitle("Edit")[0]);
+    fireEvent.click(screen.getByTitle("Cancel"));
+    expect(screen.queryByTitle("Save")).not.toBeInTheDocument();
   });
 
   it("saves a setting", async () => {
@@ -101,12 +101,12 @@ describe("Settings", () => {
     renderSettings();
 
     await waitFor(() => {
-      expect(screen.getAllByText("Edit").length).toBe(2);
+      expect(screen.getAllByTitle("Edit").length).toBe(2);
     });
 
-    fireEvent.click(screen.getAllByText("Edit")[0]);
+    fireEvent.click(screen.getAllByTitle("Edit")[0]);
     fireEvent.change(screen.getByDisplayValue("GBP"), { target: { value: "USD" } });
-    fireEvent.click(screen.getByText("Save"));
+    fireEvent.click(screen.getByTitle("Save"));
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith("/settings/currency", { value: "USD" });

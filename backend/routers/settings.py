@@ -66,6 +66,7 @@ def update_setting(
     db.commit()
     db.refresh(setting)
 
+    logger.info("Setting '%s' updated to '%s'.", key, request.value)
     return setting
 
 
@@ -109,5 +110,6 @@ def toggle_bill_type(
     db.commit()
     db.refresh(bt)
 
+    logger.info("Bill type '%s' %s.", bt.name, "enabled" if bt.is_enabled else "disabled")
     return bt
 
