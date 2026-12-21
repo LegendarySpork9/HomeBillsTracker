@@ -24,6 +24,7 @@ HomeBillsTracker is a self-hosted household management web application for track
 | Scheduling | APScheduler | >=3.10.0 |
 | Vault Integration | hunter-vault | Private git submodule |
 | Frontend Framework | React | >=18.3.0 |
+| Frontend Language | TypeScript | >=5.0.0 |
 | Build Tool | Vite | >=5.4.0 |
 | CSS Framework | Tailwind CSS | >=3.4.0 |
 | HTTP Client | Axios | >=1.7.0 |
@@ -76,35 +77,39 @@ HomeBillsTracker/
 |   |   +-- health_service.py           # System health aggregation
 |   |   +-- shopping_list_service.py    # List lifecycle, clone, build from favourites
 |   |   +-- vault_service.py            # HashiCorp Vault and hunter-vault integration
-+-- frontend/                           # React SPA
++-- frontend/                           # React SPA (TypeScript)
+|   +-- tsconfig.json                   # TypeScript configuration
 |   +-- public/
 |   |   +-- sw.js                       # Service Worker for offline support
 |   +-- src/
 |   |   +-- api/
-|   |   |   +-- client.js               # Axios instance with token refresh interceptor
+|   |   |   +-- client.ts               # Axios instance with token refresh interceptor
+|   |   +-- types/                      # Shared TypeScript type definitions
+|   |   |   +-- api.ts                  # API response types (mirrors backend Pydantic schemas)
+|   |   |   +-- contexts.ts             # Context, hook, and JWT payload types
 |   |   +-- components/                 # Reusable UI components
-|   |   |   +-- HealthCard.jsx          # Dashboard health metric card
-|   |   |   +-- Layout.jsx              # Main application shell
-|   |   |   +-- LoadingSkeleton.jsx     # Loading placeholder
-|   |   |   +-- ProtectedRoute.jsx      # Auth and role guard
-|   |   |   +-- ThemeToggle.jsx         # Dark mode toggle
-|   |   |   +-- Sidebar.jsx             # Navigation sidebar
-|   |   |   +-- ProductSearch.jsx       # Autocomplete product search (300ms debounce)
-|   |   |   +-- ShoppingListCard.jsx    # Shopping list summary card
+|   |   |   +-- HealthCard.tsx          # Dashboard health metric card
+|   |   |   +-- Layout.tsx              # Main application shell
+|   |   |   +-- LoadingSkeleton.tsx     # Loading placeholder
+|   |   |   +-- ProtectedRoute.tsx      # Auth and role guard
+|   |   |   +-- ThemeToggle.tsx         # Dark mode toggle
+|   |   |   +-- Sidebar.tsx             # Navigation sidebar
+|   |   |   +-- ProductSearch.tsx       # Autocomplete product search (300ms debounce)
+|   |   |   +-- ShoppingListCard.tsx    # Shopping list summary card
 |   |   +-- contexts/                   # React context providers
-|   |   |   +-- AuthContext.jsx         # Authentication state and token management
-|   |   |   +-- ThemeContext.jsx        # Light/dark theme persistence
-|   |   |   +-- ToastContext.jsx        # Toast notification system
+|   |   |   +-- AuthContext.tsx         # Authentication state and token management
+|   |   |   +-- ThemeContext.tsx        # Light/dark theme persistence
+|   |   |   +-- ToastContext.tsx        # Toast notification system
 |   |   +-- pages/                      # Page components
-|   |   |   +-- Dashboard.jsx           # System health overview
-|   |   |   +-- Login.jsx               # Login form
+|   |   |   +-- Dashboard.tsx           # System health overview
+|   |   |   +-- Login.tsx               # Login form
 |   |   |   +-- Wizard/                 # First-run setup wizard (7 steps)
 |   |   |   +-- Admin/                  # Admin pages (Users, Stores, Categories, Settings, Logs)
 |   |   |   +-- Shopping/               # Shopping pages (ShoppingLists, NewList, ListDetail, ShoppingMode)
 |   |   |   +-- Products/               # Product catalogue browser
 |   |   +-- utils/
-|   |   |   +-- offlineStorage.js       # IndexedDB helpers for offline shopping mode
-|   |   |   +-- toastManager.js         # Global toast access for non-component code
+|   |   |   +-- offlineStorage.ts       # IndexedDB helpers for offline shopping mode
+|   |   |   +-- toastManager.ts         # Global toast access for non-component code
 |   +-- nginx.conf                      # Nginx reverse proxy configuration
 +-- alembic/                            # Database migration scripts
 |   +-- alembic.ini                     # Alembic configuration
@@ -135,7 +140,7 @@ The backend is a FastAPI application structured around routers, services, and SQ
 
 ### Frontend
 
-The frontend is a React SPA built with Vite and styled with Tailwind CSS. It uses React Router for client-side routing, Axios for API communication, and React Context for state management (authentication, theming, toast notifications). The built assets are served by Nginx, which also reverse-proxies `/api/` requests to the backend container.
+The frontend is a React SPA written in TypeScript, built with Vite, and styled with Tailwind CSS. It uses React Router for client-side routing, Axios for API communication, and React Context for state management (authentication, theming, toast notifications). Shared type definitions in `src/types/` mirror the backend Pydantic schemas. The built assets are served by Nginx, which also reverse-proxies `/api/` requests to the backend container.
 
 ### Docker Deployment
 
@@ -340,7 +345,7 @@ The `SetupGuard` component checks `/api/wizard/status` on mount. If setup is not
 
 ## Shopping Mode
 
-`ShoppingMode.jsx` is the mobile-first shopping experience:
+`ShoppingMode.tsx` is the mobile-first shopping experience:
 
 - **Full-screen layout:** sidebar hidden, minimal chrome, back button at top
 - **Item sections:** "To Get" (unchecked) and "Done" (checked) with running counts
@@ -361,7 +366,7 @@ The `SetupGuard` component checks `/api/wizard/status` on mount. If setup is not
 | Cache-first | Static assets | Serves cached, falls back to network |
 | Navigation fallback | Page navigations | Falls back to cached `/index.html` for SPA routing |
 
-### IndexedDB (`frontend/src/utils/offlineStorage.js`)
+### IndexedDB (`frontend/src/utils/offlineStorage.ts`)
 
 - **Database:** `hbt-offline` (version 1)
 - **Object Stores:** `shopping-lists` (keyed by list ID), `check-queue` (auto-increment)
@@ -476,7 +481,7 @@ All workflows run on `ubuntu-latest` using Python 3.12 and Node.js 22.
 | Workflow | Trigger | Steps |
 |---|---|---|
 | **CI on Commit** (`Commit.yml`) | Push to any branch | Checkout, Setup Python 3.12, Configure private repo access, Install backend dependencies, Setup Node.js 22, Install frontend dependencies, Build frontend |
-| **CI on Pull Request** (`Pull Request.yml`) | PR to any branch | All commit steps, plus: Run frontend tests with coverage, Run backend tests with coverage (`pytest --cov`), Post coverage status to PR, Upload coverage reports as artifact |
+| **CI on Pull Request** (`Pull Request.yml`) | PR to any branch | All commit steps, plus: Type check frontend (`tsc --noEmit`), Run frontend tests with coverage, Run backend tests with coverage (`pytest --cov`), Post coverage status to PR, Upload coverage reports as artifact |
 | **Check for Linked Issue** (`PR Linked Issue.yml`) | PR opened/edited/reopened/synchronised | Verifies PR has linked GitHub issues via description, comments, or Development section |
 
 ### Private Repository Access
@@ -533,31 +538,31 @@ Coverage percentages for both suites are posted as commit statuses on PRs and in
 
 | File | Tests | Coverage Area |
 |---|---|---|
-| `HealthCard.test.jsx` | 3 | Health metric rendering |
-| `Layout.test.jsx` | 2 | Application shell |
-| `LoadingSkeleton.test.jsx` | 2 | Loading placeholder |
-| `ProtectedRoute.test.jsx` | 3 | Auth and role guard |
-| `Sidebar.test.jsx` | 4 | Navigation links and role visibility |
-| `ThemeToggle.test.jsx` | 3 | Dark mode toggle with localStorage |
-| `ProductSearch.test.jsx` | 5 | Autocomplete search with debounce |
-| `ShoppingListCard.test.jsx` | 9 | Card rendering, status badges, all statuses |
-| `AuthContext.test.jsx` | 5 | Token management and login/logout |
-| `ThemeContext.test.jsx` | 4 | Theme persistence |
-| `ToastContext.test.jsx` | 3 | Toast notifications |
-| `Dashboard.test.jsx` | 3 | Health data display |
-| `Login.test.jsx` | 4 | Login form submission and errors |
-| `WizardLayout.test.jsx` | 3 | Wizard navigation |
-| `WizardSteps.test.jsx` | 7 | Individual wizard step forms |
-| `Logs.test.jsx` | 5 | Log viewer with filters |
-| `Users.test.jsx` | 5 | User management table |
-| `Settings.test.jsx` | 4 | Settings editing |
-| `Stores.test.jsx` | 8 | Store CRUD with icon buttons |
-| `Categories.test.jsx` | 7 | Category CRUD with auto-ordering |
-| `ShoppingLists.test.jsx` | 4 | List grid with status tabs |
-| `NewList.test.jsx` | 5 | List creation with favourites and clone |
-| `ListDetail.test.jsx` | 5 | List editing and status transitions |
-| `ShoppingMode.test.jsx` | 3 | Offline fallback, counts, header |
-| `Products.test.jsx` | 4 | Store/category filters, search, favourites |
+| `HealthCard.test.tsx` | 3 | Health metric rendering |
+| `Layout.test.tsx` | 2 | Application shell |
+| `LoadingSkeleton.test.tsx` | 2 | Loading placeholder |
+| `ProtectedRoute.test.tsx` | 3 | Auth and role guard |
+| `Sidebar.test.tsx` | 4 | Navigation links and role visibility |
+| `ThemeToggle.test.tsx` | 3 | Dark mode toggle with localStorage |
+| `ProductSearch.test.tsx` | 5 | Autocomplete search with debounce |
+| `ShoppingListCard.test.tsx` | 9 | Card rendering, status badges, all statuses |
+| `AuthContext.test.tsx` | 5 | Token management and login/logout |
+| `ThemeContext.test.tsx` | 4 | Theme persistence |
+| `ToastContext.test.tsx` | 3 | Toast notifications |
+| `Dashboard.test.tsx` | 3 | Health data display |
+| `Login.test.tsx` | 4 | Login form submission and errors |
+| `WizardLayout.test.tsx` | 3 | Wizard navigation |
+| `WizardSteps.test.tsx` | 7 | Individual wizard step forms |
+| `Logs.test.tsx` | 5 | Log viewer with filters |
+| `Users.test.tsx` | 5 | User management table |
+| `Settings.test.tsx` | 4 | Settings editing |
+| `Stores.test.tsx` | 8 | Store CRUD with icon buttons |
+| `Categories.test.tsx` | 7 | Category CRUD with auto-ordering |
+| `ShoppingLists.test.tsx` | 4 | List grid with status tabs |
+| `NewList.test.tsx` | 5 | List creation with favourites and clone |
+| `ListDetail.test.tsx` | 5 | List editing and status transitions |
+| `ShoppingMode.test.tsx` | 3 | Offline fallback, counts, header |
+| `Products.test.tsx` | 4 | Store/category filters, search, favourites |
 | **Total** | **~109** | |
 
 ### Test Configuration
@@ -567,10 +572,10 @@ Coverage percentages for both suites are posted as commit statuses on PRs and in
 - Async mode: `auto` (via pytest-asyncio)
 - Coverage: `pytest-cov` with Cobertura XML output
 
-**Frontend (`vite.config.js`):**
+**Frontend (`vite.config.ts`):**
 - Environment: jsdom
 - Globals: enabled
-- Setup file: `src/test/setup.js`
+- Setup file: `src/test/setup.ts`
 - Coverage: v8 provider with Cobertura output
 
 ## Hosting Requirements
